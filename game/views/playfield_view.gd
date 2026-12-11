@@ -8,6 +8,14 @@ const SPRITE_SCALE: float = LOGICAL_SCALE / 12.0 # Sprites are 12x logical pixel
 
 var _session: GameSession
 var _textures: Dictionary = {}
+var _jetman_tex: Array[Texture2D] = [] # [walk1, walk2, fly1, fly2]
+var _rocket_tex: Array = []            # [4][3] Texture2D
+var _alien_tex: Array[Texture2D] = []  # [8] Texture2D
+var _treasure_tex: Array[Texture2D] = [] # [5] Texture2D
+var _fuel_tex: Texture2D
+var _powerup_tex: Array[Texture2D] = [] # [overcharge, emp]
+var _last_nebula_tier: int = -1
+var _laser_last_col: Array[int] = [-1, -1, -1, -1, -1, -1, -1, -1]
 
 var _backdrop: ColorRect
 var _playfield_root: Node2D
@@ -53,6 +61,7 @@ func bind_session(session: GameSession) -> void:
 		_explosion_particles.restart()
 		_explosion_light.position = _explosion_particles.position
 		_explosion_light.energy = 2.0
+		_explosion_light.visible = true
 		_shake_amp = 7.5
 		_crash_scatter_t = 1.0
 	)
@@ -87,13 +96,46 @@ func _load_textures() -> void:
 					continue
 			_textures[n] = tex
 
+	# Pre-resolve indexed texture arrays for zero-allocation _process() lookups
+	_jetman_tex = [
+		_textures.get("jetman_walk_r1"),
+		_textures.get("jetman_walk_r2"),
+		_textures.get("jetman_fly_r1"),
+		_textures.get("jetman_fly_r2"),
+	]
+	_rocket_tex.clear()
+	for t in ["u1", "u2", "u3", "u4"]:
+		_rocket_tex.append([
+			_textures.get("rocket_%s_bottom" % t),
+			_textures.get("rocket_%s_middle" % t),
+			_textures.get("rocket_%s_top" % t),
+		])
+	_alien_tex.clear()
+	for sp in JetpacConstants.ALIEN_SPECIES:
+		_alien_tex.append(_textures.get("alien_%s" % sp["id"]))
+	_treasure_tex.clear()
+	for i in range(5):
+		_treasure_tex.append(_textures.get("treasure_%d" % i))
+	_fuel_tex = _textures.get("fuel_pod")
+	_powerup_tex = [_textures.get("powerup_overcharge"), _textures.get("powerup_emp")]
+
 
 func _build_scene_nodes() -> void:
-	# Full-screen parallax nebula backdrop (1280x720)
+	# Full-screen parallax nebula backdrop (1280x720) with baked tileable noise texture
 	_backdrop = ColorRect.new()
 	_backdrop.size = Vector2(1280, 720)
 	var neb_mat := ShaderMaterial.new()
 	neb_mat.shader = load("res://core/shaders/nebula_parallax.gdshader")
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.fractal_octaves = 3
+	noise.frequency = 0.015
+	var ntex := NoiseTexture2D.new()
+	ntex.width = 256
+	ntex.height = 256
+	ntex.seamless = true
+	ntex.noise = noise
+	neb_mat.set_shader_parameter("nebula_noise", ntex)
 	_backdrop.material = neb_mat
 	add_child(_backdrop)
 
@@ -234,6 +276,7 @@ func _build_scene_nodes() -> void:
 	_jetman_light.color = Color(1.0, 0.72, 0.30)
 	_jetman_light.energy = 0.0
 	_jetman_light.texture_scale = 1.6
+	_jetman_light.visible = false
 	_playfield_root.add_child(_jetman_light)
 
 	_explosion_light = PointLight2D.new()
@@ -241,6 +284,7 @@ func _build_scene_nodes() -> void:
 	_explosion_light.color = Color(1.0, 0.55, 0.25)
 	_explosion_light.energy = 0.0
 	_explosion_light.texture_scale = 2.4
+	_explosion_light.visible = false
 	_playfield_root.add_child(_explosion_light)
 
 	_laser_light = PointLight2D.new()
@@ -248,6 +292,7 @@ func _build_scene_nodes() -> void:
 	_laser_light.color = Color(0.35, 1.0, 1.0)
 	_laser_light.energy = 0.0
 	_laser_light.texture_scale = 1.8
+	_laser_light.visible = false
 	_playfield_root.add_child(_laser_light)
 
 
@@ -288,6 +333,7 @@ func _on_explosion() -> void:
 	_explosion_particles.restart()
 	_explosion_light.position = _explosion_particles.position
 	_explosion_light.energy = 1.6
+	_explosion_light.visible = true
 	_hitstop_timer = 0.025
 	Engine.time_scale = 0.25
 	_shake_amp = maxf(_shake_amp, 4.5)
@@ -314,10 +360,16 @@ func _process(delta: float) -> void:
 
 	var alpha := Engine.get_physics_interpolation_fraction() if _session.playing else 1.0
 
-	# Update nebula tier color
-	var neb_mat := _backdrop.material as ShaderMaterial
-	if neb_mat != null:
-		neb_mat.set_shader_parameter("tier", _session.rocket.tier)
+	# Update nebula tier colors only when tier changes
+	var cur_tier := _session.rocket.tier
+	if cur_tier != _last_nebula_tier:
+		_last_nebula_tier = cur_tier
+		var neb_mat := _backdrop.material as ShaderMaterial
+		if neb_mat != null:
+			var pal_a := [Vector3(0.10, 0.14, 0.38), Vector3(0.35, 0.08, 0.12), Vector3(0.30, 0.18, 0.05), Vector3(0.05, 0.26, 0.34)]
+			var pal_b := [Vector3(0.32, 0.08, 0.36), Vector3(0.18, 0.05, 0.28), Vector3(0.10, 0.22, 0.28), Vector3(0.26, 0.10, 0.40)]
+			neb_mat.set_shader_parameter("neb_a", pal_a[cur_tier & 3])
+			neb_mat.set_shader_parameter("neb_b", pal_b[cur_tier & 3])
 
 	# Update Jetman (smooth subpixel + 50 Hz physics interpolation)
 	var j := _session.jetman
@@ -325,20 +377,27 @@ func _process(delta: float) -> void:
 	var jx := _lerp_wrap_x(j.prev_fx, j.fx, alpha)
 	var jy := lerpf(j.prev_fy, j.fy, alpha)
 	if _jetman_sprite.visible:
-		var tex_key := "jetman_fly_r1" if j.flying else "jetman_walk_r1"
+		var tidx := 2 if j.flying else 0
 		if j.flying and ((_session.frame_count >> 2) & 1) == 1:
-			tex_key = "jetman_fly_r2"
+			tidx = 3
 		elif not j.flying and (j.walking or absi(j.vx) > 1) and ((j.walk_frame >> 2) & 1) == 1:
-			tex_key = "jetman_walk_r2"
-		_jetman_sprite.texture = _textures.get(tex_key)
+			tidx = 1
+		if _jetman_sprite.texture != _jetman_tex[tidx]:
+			_jetman_sprite.texture = _jetman_tex[tidx]
 		_jetman_sprite.flip_h = j.facing_left
 		_jetman_sprite.position = Vector2(jx * LOGICAL_SCALE, (jy - 8.5) * LOGICAL_SCALE)
 
 	_jetman_thruster.emitting = j.active and j.alive and j.thrusting
 	_jetman_thruster.position = Vector2(jx * LOGICAL_SCALE, (jy - 1.0) * LOGICAL_SCALE)
-	_jetman_light.position = Vector2(jx * LOGICAL_SCALE, (jy - 8.0) * LOGICAL_SCALE)
-	_jetman_light.energy = 1.1 if (j.active and j.alive and j.thrusting) else 0.25
-	_explosion_light.energy = lerpf(_explosion_light.energy, 0.0, 0.16)
+	_jetman_light.visible = j.active and j.alive
+	if _jetman_light.visible:
+		_jetman_light.position = Vector2(jx * LOGICAL_SCALE, (jy - 8.0) * LOGICAL_SCALE)
+		_jetman_light.energy = 1.1 if j.thrusting else 0.25
+	if _explosion_light.visible:
+		_explosion_light.energy = lerpf(_explosion_light.energy, 0.0, 0.16)
+		if _explosion_light.energy < 0.02:
+			_explosion_light.energy = 0.0
+			_explosion_light.visible = false
 
 	# Thruster ground-effect dust over ANY platform (ground or elevated ledges)
 	var dust_y := -1.0
@@ -361,12 +420,13 @@ func _process(delta: float) -> void:
 	var j2x := _lerp_wrap_x(j2.prev_fx, j2.fx, alpha)
 	var j2y := lerpf(j2.prev_fy, j2.fy, alpha)
 	if _jetman_p2_sprite.visible:
-		var t2 := "jetman_fly_r1" if j2.flying else "jetman_walk_r1"
+		var t2_idx := 2 if j2.flying else 0
 		if j2.flying and ((_session.frame_count >> 2) & 1) == 1:
-			t2 = "jetman_fly_r2"
+			t2_idx = 3
 		elif not j2.flying and (j2.walking or absi(j2.vx) > 1) and ((j2.walk_frame >> 2) & 1) == 1:
-			t2 = "jetman_walk_r2"
-		_jetman_p2_sprite.texture = _textures.get(t2)
+			t2_idx = 1
+		if _jetman_p2_sprite.texture != _jetman_tex[t2_idx]:
+			_jetman_p2_sprite.texture = _jetman_tex[t2_idx]
 		_jetman_p2_sprite.flip_h = j2.facing_left
 		_jetman_p2_sprite.position = Vector2(j2x * LOGICAL_SCALE, (j2y - 8.5) * LOGICAL_SCALE)
 	_jetman_p2_thruster.emitting = _session.coop_2p and j2.active and j2.alive and j2.thrusting
@@ -375,12 +435,12 @@ func _process(delta: float) -> void:
 	# Update Rocket
 	var r := _session.rocket
 	var ry := lerpf(float(r.prev_y), float(r.y), alpha)
-	var tier_key := "u%d" % (r.tier + 1)
-	var part_names := ["bottom", "middle", "top"]
+	var r_tier_tex: Array = _rocket_tex[r.tier & 3]
 	for i in range(3):
 		var rspr := _rocket_parts[i]
 		rspr.visible = i < r.modules_attached
-		rspr.texture = _textures.get("rocket_%s_%s" % [tier_key, part_names[i]])
+		if rspr.texture != r_tier_tex[i]:
+			rspr.texture = r_tier_tex[i]
 		rspr.position = Vector2(r.x * LOGICAL_SCALE, (ry - 8.0 - i * 16.0) * LOGICAL_SCALE)
 		rspr.modulate = Color.WHITE
 
@@ -423,11 +483,9 @@ func _process(delta: float) -> void:
 	var item := r.module_or_fuel
 	_item_sprite.visible = item.active
 	if item.active:
-		if item.is_module:
-			var mpart := "middle" if item.module_index == 1 else "top"
-			_item_sprite.texture = _textures.get("rocket_%s_%s" % [tier_key, mpart])
-		else:
-			_item_sprite.texture = _textures.get("fuel_pod")
+		var desired_item_tex: Texture2D = r_tier_tex[1 if item.module_index == 1 else 2] if item.is_module else _fuel_tex
+		if _item_sprite.texture != desired_item_tex:
+			_item_sprite.texture = desired_item_tex
 		var ix := _lerp_wrap_x(float(item.prev_x), float(item.x), alpha)
 		var iy := lerpf(float(item.prev_y), float(item.y), alpha)
 		var target_pos := Vector2(ix * LOGICAL_SCALE, (iy - 8.0) * LOGICAL_SCALE)
@@ -444,7 +502,8 @@ func _process(delta: float) -> void:
 	# Update pending top module (with crash-scatter spin & arc if active)
 	_top_pending_sprite.visible = r.top_module_pending.active
 	if r.top_module_pending.active:
-		_top_pending_sprite.texture = _textures.get("rocket_%s_top" % tier_key)
+		if _top_pending_sprite.texture != r_tier_tex[2]:
+			_top_pending_sprite.texture = r_tier_tex[2]
 		var top_pos := Vector2(r.top_module_pending.x * LOGICAL_SCALE, (r.top_module_pending.y - 8) * LOGICAL_SCALE)
 		if _crash_scatter_t > 0.0:
 			var p2 := 1.0 - _crash_scatter_t
@@ -459,29 +518,36 @@ func _process(delta: float) -> void:
 	# Update treasure
 	_treasure_sprite.visible = r.treasure.active
 	if r.treasure.active:
-		_treasure_sprite.texture = _textures.get("treasure_%d" % r.treasure.kind)
+		var tr_tex := _treasure_tex[r.treasure.kind % 5]
+		if _treasure_sprite.texture != tr_tex:
+			_treasure_sprite.texture = tr_tex
 		_treasure_sprite.position = Vector2(r.treasure.x * LOGICAL_SCALE, (r.treasure.y - 8) * LOGICAL_SCALE)
 
 	# Update power-up
 	_powerup_sprite.visible = _session.powerup.active
 	if _session.powerup.active:
-		var pkey := "powerup_overcharge" if _session.powerup.kind == GameSession.PowerUpKind.LASER_OVERCHARGE else "powerup_emp"
-		_powerup_sprite.texture = _textures.get(pkey)
+		var ptex := _powerup_tex[0 if _session.powerup.kind == GameSession.PowerUpKind.LASER_OVERCHARGE else 1]
+		if _powerup_sprite.texture != ptex:
+			_powerup_sprite.texture = ptex
 		_powerup_sprite.position = Vector2(_session.powerup.x * LOGICAL_SCALE, (_session.powerup.y - 8) * LOGICAL_SCALE)
 
 	# Update Quad-Laser beams (P1 + P2) & laser rim-light
 	var any_laser := false
 	for i in range(4):
-		_update_laser_rect(_session.lasers.beams[i], _laser_rects[i])
-		_update_laser_rect(_session.lasers_p2.beams[i], _laser_p2_rects[i])
+		_update_laser_rect(_session.lasers.beams[i], _laser_rects[i], i)
+		_update_laser_rect(_session.lasers_p2.beams[i], _laser_p2_rects[i], i + 4)
 		if _session.lasers.beams[i].active and not any_laser:
 			any_laser = true
 			var b := _session.lasers.beams[i]
+			_laser_light.visible = true
 			_laser_light.position = Vector2(float(b.head_x) * LOGICAL_SCALE, float(b.y) * LOGICAL_SCALE)
 			_laser_light.color = JetpacConstants.LASER_COLOURS[b.colour_idx]
 			_laser_light.energy = 1.25
-	if not any_laser:
+	if not any_laser and _laser_light.visible:
 		_laser_light.energy = lerpf(_laser_light.energy, 0.0, 0.25)
+		if _laser_light.energy < 0.02:
+			_laser_light.energy = 0.0
+			_laser_light.visible = false
 
 	# Update 6 Alien slots (interpolated)
 	for i in range(6):
@@ -489,15 +555,16 @@ func _process(delta: float) -> void:
 		var aspr := _alien_sprites[i]
 		aspr.visible = slot.active and not slot.exploding
 		if aspr.visible:
-			var sp_id: String = JetpacConstants.ALIEN_SPECIES[slot.species]["id"]
-			aspr.texture = _textures.get("alien_%s" % sp_id)
+			var atex := _alien_tex[slot.species & 7]
+			if aspr.texture != atex:
+				aspr.texture = atex
 			aspr.flip_h = slot.dir_left
 			var ax := _lerp_wrap_x(slot.prev_fx, slot.fx, alpha)
 			var ay := lerpf(slot.prev_fy, slot.fy, alpha)
 			aspr.position = Vector2(ax * LOGICAL_SCALE, (ay - 8.0) * LOGICAL_SCALE)
 
 
-func _update_laser_rect(b: LaserSim.Beam, lr: ColorRect) -> void:
+func _update_laser_rect(b: LaserSim.Beam, lr: ColorRect, slot_idx: int) -> void:
 	lr.visible = b.active
 	if b.active:
 		var x1 := float(b.tail_x)
@@ -508,6 +575,8 @@ func _update_laser_rect(b: LaserSim.Beam, lr: ColorRect) -> void:
 			span = 48.0
 		lr.position = Vector2(min_x * LOGICAL_SCALE, (b.y - 3) * LOGICAL_SCALE)
 		lr.size = Vector2(span * LOGICAL_SCALE, 6.0 * LOGICAL_SCALE)
-		var lmat := lr.material as ShaderMaterial
-		if lmat != null:
-			lmat.set_shader_parameter("beam_color", JetpacConstants.LASER_COLOURS[b.colour_idx])
+		if _laser_last_col[slot_idx] != b.colour_idx:
+			_laser_last_col[slot_idx] = b.colour_idx
+			var lmat := lr.material as ShaderMaterial
+			if lmat != null:
+				lmat.set_shader_parameter("beam_color", JetpacConstants.LASER_COLOURS[b.colour_idx])

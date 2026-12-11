@@ -35,7 +35,8 @@ class TestJetpacPipelines(unittest.TestCase):
         manifest = json.loads((ROOT / "data" / "audio_manifest.json").read_text(encoding="utf-8"))
         for req in ("stem_1_bass", "stem_2_arp", "stem_3_drums", "stem_4_lead", "stinger_launch", "stinger_land"):
             self.assertIn(req, manifest)
-            self.assertTrue((ROOT / "assets" / "audio" / f"{req}.wav").exists())
+            fmt = manifest[req].get("format", "wav")
+            self.assertTrue((ROOT / "assets" / "audio" / f"{req}.{fmt}").exists())
 
     def test_attributions_and_font(self) -> None:
         att = json.loads((ROOT / "attributions.json").read_text(encoding="utf-8"))

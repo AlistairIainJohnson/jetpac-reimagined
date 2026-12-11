@@ -23,12 +23,17 @@ func _ready() -> void:
 	_setup_players()
 
 
-func _make_looping_wav(path: String) -> AudioStreamWAV:
-	var w := load(path) as AudioStreamWAV
+func _make_looping_stream(base_name: String) -> AudioStream:
+	var ogg_path := "res://assets/audio/%s.ogg" % base_name
+	if ResourceLoader.exists(ogg_path):
+		var o := load(ogg_path) as AudioStreamOggVorbis
+		if o != null:
+			o.loop = true
+			return o
+	var w := load("res://assets/audio/%s.wav" % base_name) as AudioStreamWAV
 	if w != null:
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
-		# 16-bit mono PCM -> sample count is data.size() / 2
 		if w.data.size() > 0:
 			w.loop_end = int(w.data.size() / 2)
 	return w
@@ -58,7 +63,7 @@ func _setup_players() -> void:
 	var stem_names := ["stem_1_bass", "stem_2_arp", "stem_3_drums", "stem_4_lead"]
 	for i in range(4):
 		var sp_music := AudioStreamPlayer.new()
-		sp_music.stream = _make_looping_wav("res://assets/audio/%s.wav" % stem_names[i])
+		sp_music.stream = _make_looping_stream(stem_names[i])
 		sp_music.volume_db = _stem_targets_db[i]
 		sp_music.finished.connect(func() -> void:
 			if _music_started and sp_music.stream != null:
@@ -68,7 +73,7 @@ func _setup_players() -> void:
 		_stem_players.append(sp_music)
 
 	_ambience_player = AudioStreamPlayer.new()
-	_ambience_player.stream = _make_looping_wav("res://assets/audio/ambience_space.wav")
+	_ambience_player.stream = _make_looping_stream("ambience_space")
 	_ambience_player.volume_db = -14.0
 	_ambience_player.finished.connect(func() -> void:
 		if _music_started and _ambience_player.stream != null:
@@ -100,9 +105,14 @@ func _setup_players() -> void:
 
 
 func _process(delta: float) -> void:
+	var step := minf(1.0, delta * 3.0)
 	for i in range(_stem_players.size()):
 		var p := _stem_players[i]
-		p.volume_db = lerpf(p.volume_db, _stem_targets_db[i], minf(1.0, delta * 3.0))
+		var target := _stem_targets_db[i]
+		if absf(p.volume_db - target) > 0.05:
+			p.volume_db = lerpf(p.volume_db, target, step)
+		elif p.volume_db != target:
+			p.volume_db = target
 
 
 func bind_session(session: GameSession) -> void:

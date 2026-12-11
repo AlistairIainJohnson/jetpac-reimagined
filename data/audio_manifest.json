@@ -1,101 +1,97 @@
 {
   "sfx_start": {
     "path": "res://assets/audio/sfx_start.wav",
+    "format": "wav",
     "duration_sec": 0.62,
     "sample_rate": 44100
   },
   "sfx_laser": {
     "path": "res://assets/audio/sfx_laser.wav",
+    "format": "wav",
     "duration_sec": 0.22,
     "sample_rate": 44100
   },
   "sfx_pickup_item": {
     "path": "res://assets/audio/sfx_pickup_item.wav",
+    "format": "wav",
     "duration_sec": 0.47,
     "sample_rate": 44100
   },
   "sfx_pickup_fuel": {
     "path": "res://assets/audio/sfx_pickup_fuel.wav",
+    "format": "wav",
     "duration_sec": 0.5,
     "sample_rate": 44100
   },
   "sfx_explode_enemy": {
     "path": "res://assets/audio/sfx_explode_enemy.wav",
+    "format": "wav",
     "duration_sec": 0.4,
     "sample_rate": 44100
   },
   "sfx_explode_player": {
     "path": "res://assets/audio/sfx_explode_player.wav",
+    "format": "wav",
     "duration_sec": 0.65,
     "sample_rate": 44100
   },
   "sfx_thruster": {
     "path": "res://assets/audio/sfx_thruster.wav",
+    "format": "wav",
     "duration_sec": 2.0,
     "sample_rate": 44100
   },
   "sfx_jetpack_hum": {
     "path": "res://assets/audio/sfx_jetpack_hum.wav",
+    "format": "wav",
     "duration_sec": 2.0,
     "sample_rate": 44100
   },
   "sfx_emp": {
     "path": "res://assets/audio/sfx_emp.wav",
+    "format": "wav",
     "duration_sec": 0.55,
     "sample_rate": 44100
   },
   "stinger_launch": {
     "path": "res://assets/audio/stinger_launch.wav",
+    "format": "wav",
     "duration_sec": 0.98,
     "sample_rate": 44100
   },
   "stinger_land": {
     "path": "res://assets/audio/stinger_land.wav",
+    "format": "wav",
     "duration_sec": 0.98,
     "sample_rate": 44100
   },
-  "music_u1": {
-    "path": "res://assets/audio/music_u1.wav",
-    "duration_sec": 16.0,
-    "sample_rate": 44100
-  },
-  "music_u2": {
-    "path": "res://assets/audio/music_u2.wav",
-    "duration_sec": 15.238,
-    "sample_rate": 44100
-  },
-  "music_u3": {
-    "path": "res://assets/audio/music_u3.wav",
-    "duration_sec": 14.545,
-    "sample_rate": 44100
-  },
-  "music_u4": {
-    "path": "res://assets/audio/music_u4.wav",
-    "duration_sec": 13.913,
-    "sample_rate": 44100
-  },
   "ambience_space": {
-    "path": "res://assets/audio/ambience_space.wav",
+    "path": "res://assets/audio/ambience_space.ogg",
+    "format": "ogg",
     "duration_sec": 8.0,
     "sample_rate": 44100
   },
   "stem_1_bass": {
-    "path": "res://assets/audio/stem_1_bass.wav",
+    "path": "res://assets/audio/stem_1_bass.ogg",
+    "format": "ogg",
     "duration_sec": 59.077,
     "sample_rate": 44100
   },
   "stem_2_arp": {
-    "path": "res://assets/audio/stem_2_arp.wav",
+    "path": "res://assets/audio/stem_2_arp.ogg",
+    "format": "ogg",
     "duration_sec": 59.077,
     "sample_rate": 44100
   },
   "stem_3_drums": {
-    "path": "res://assets/audio/stem_3_drums.wav",
+    "path": "res://assets/audio/stem_3_drums.ogg",
+    "format": "ogg",
     "duration_sec": 59.077,
     "sample_rate": 44100
   },
   "stem_4_lead": {
-    "path": "res://assets/audio/stem_4_lead.wav",
+    "path": "res://assets/audio/stem_4_lead.ogg",
+    "format": "ogg",
     "duration_sec": 59.077,
     "sample_rate": 44100
   }

@@ -81,6 +81,7 @@ func _build_ui() -> void:
 	_crt_rect = ColorRect.new()
 	_crt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_crt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crt_rect.visible = _crt_enabled
 	var crt_mat := ShaderMaterial.new()
 	crt_mat.shader = load("res://core/shaders/crt_subtle.gdshader")
 	crt_mat.set_shader_parameter("enabled", _crt_enabled)
@@ -368,6 +369,7 @@ func _cycle_tier() -> void:
 
 func _toggle_crt() -> void:
 	_crt_enabled = not _crt_enabled
+	_crt_rect.visible = _crt_enabled
 	var mat := _crt_rect.material as ShaderMaterial
 	if mat != null:
 		mat.set_shader_parameter("enabled", _crt_enabled)
@@ -478,7 +480,7 @@ func _physics_process(_delta: float) -> void:
 			var mx := (get_viewport().get_mouse_position().x - PlayfieldView.PLAYFIELD_OFFSET.x) / PlayfieldView.LOGICAL_SCALE
 			_session.jetman.facing_left = mx < _session.jetman.fx
 		_session.step_tick(in_l, in_r, in_u, in_f, in_d)
-	if _mutator == GameSession.Mutator.TIME_ATTACK or _mutator == GameSession.Mutator.BOSS_RUSH:
+	if (_mutator == GameSession.Mutator.TIME_ATTACK or _mutator == GameSession.Mutator.BOSS_RUSH) and (_session.time_attack_ticks % 5) == 0:
 		_update_status_hud()
 
 	var r_thrust := (_session.rocket.state == RocketSim.RocketState.TAKEOFF or _session.rocket.state == RocketSim.RocketState.LANDING)

@@ -6,6 +6,8 @@ Beeper timing envelopes are derived from reference/jetpac-sms/tools/gen_sfx.py
 Outputs normalized 16-bit PCM .wav files into assets/audio/ and data/audio_manifest.json.
 """
 import json
+import shutil
+import subprocess
 import sys
 import wave
 from pathlib import Path
@@ -326,7 +328,7 @@ def synth_stinger(rising: bool = True) -> np.ndarray:
 
 def main() -> int:
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    cues = {
+    sfx_cues = {
         "sfx_start": synth_chime([523.25, 659.25, 783.99, 1046.5]),
         "sfx_laser": synth_laser(),
         "sfx_pickup_item": synth_chime([659.25, 880.0, 1174.66], 0.05),
@@ -338,23 +340,42 @@ def main() -> int:
         "sfx_emp": synth_emp(),
         "stinger_launch": synth_stinger(True),
         "stinger_land": synth_stinger(False),
-        "music_u1": synth_synthwave_loop(0),
-        "music_u2": synth_synthwave_loop(1),
-        "music_u3": synth_synthwave_loop(2),
-        "music_u4": synth_synthwave_loop(3),
-        "ambience_space": synth_space_ambience(),
     }
-    cues.update(synth_vertical_stems())
+    loop_cues = {"ambience_space": synth_space_ambience()}
+    loop_cues.update(synth_vertical_stems())
 
     manifest = {}
-    for name, samples in cues.items():
+    for name, samples in sfx_cues.items():
         out_path = AUDIO_DIR / f"{name}.wav"
         write_wav(out_path, samples)
         manifest[name] = {
             "path": f"res://assets/audio/{name}.wav",
+            "format": "wav",
             "duration_sec": round(len(samples) / SR, 3),
             "sample_rate": SR,
         }
+
+    oggenc = shutil.which("oggenc")
+    for name, samples in loop_cues.items():
+        wav_path = AUDIO_DIR / f"{name}.wav"
+        write_wav(wav_path, samples)
+        if oggenc:
+            ogg_path = AUDIO_DIR / f"{name}.ogg"
+            subprocess.run([oggenc, "-Q", "-q", "4", "-o", str(ogg_path), str(wav_path)], check=True)
+            wav_path.unlink()
+            manifest[name] = {
+                "path": f"res://assets/audio/{name}.ogg",
+                "format": "ogg",
+                "duration_sec": round(len(samples) / SR, 3),
+                "sample_rate": SR,
+            }
+        else:
+            manifest[name] = {
+                "path": f"res://assets/audio/{name}.wav",
+                "format": "wav",
+                "duration_sec": round(len(samples) / SR, 3),
+                "sample_rate": SR,
+            }
 
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"Rendered {len(manifest)} audio cues into {AUDIO_DIR}")
