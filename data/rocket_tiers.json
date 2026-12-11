@@ -1,0 +1,8 @@
+{
+  "tiers": [
+    { "tier": 0, "id": "u1", "name": "U1 Apollo",          "bpm": 130, "pitch_scale": 1.0,     "nebula_theme": "lunar_indigo" },
+    { "tier": 1, "id": "u2", "name": "U2 Space Shuttle",   "bpm": 138, "pitch_scale": 1.05946, "nebula_theme": "mars_crimson" },
+    { "tier": 2, "id": "u3", "name": "U3 Cargo Transport", "bpm": 123, "pitch_scale": 0.94387, "nebula_theme": "saturn_amber" },
+    { "tier": 3, "id": "u4", "name": "U4 Starliner",       "bpm": 146, "pitch_scale": 1.12246, "nebula_theme": "deep_cyan" }
+  ]
+}

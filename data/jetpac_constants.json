@@ -1,0 +1,78 @@
+{
+  "source": "mrcook/jetpac-disassembly (jetpac.skool) & haroldo-ok/jetpac-sms (src/game.c)",
+  "logical_screen": {
+    "width": 256,
+    "height": 192,
+    "y_min": 42,
+    "y_max": 192,
+    "alien_y_min": 40
+  },
+  "timing": {
+    "tick_hz": 50,
+    "begin_delay_1p": 128,
+    "begin_delay_2p": 255
+  },
+  "jetman": {
+    "spawn_x": 128,
+    "spawn_y": 183,
+    "height": 36,
+    "width": 18,
+    "max_walk_vx": 32,
+    "max_fly_vx": 64,
+    "max_vy": 63,
+    "starting_lives": 4,
+    "carry_slowdown": false
+  },
+  "platforms": [
+    { "id": "middle", "x": 128, "y": 96, "width": 27, "colour_attr": 4 },
+    { "id": "ground", "x": 120, "y": 184, "width": 136, "colour_attr": 6 },
+    { "id": "left",   "x": 48,  "y": 72, "width": 35, "colour_attr": 4 },
+    { "id": "right",  "x": 208, "y": 48, "width": 35, "colour_attr": 4 }
+  ],
+  "laser": {
+    "max_beams": 4,
+    "fire_cooldown_frames": 4,
+    "y_offset": -13,
+    "segment_step_px": 8,
+    "length_mask": 56,
+    "length_or": 132,
+    "eraser_masks": [3, 28, 224],
+    "colours": ["bright_white", "bright_magenta", "bright_magenta", "bright_cyan"]
+  },
+  "rocket": {
+    "tiers": 4,
+    "levels_per_cycle": 16,
+    "fuel_pods_required": 6,
+    "base_x": 168,
+    "base_y": 183,
+    "middle_x": 128,
+    "middle_y": 95,
+    "top_x": 48,
+    "top_y": 71,
+    "fuel_spawn_y": 32,
+    "drop_columns": [8, 32, 40, 48, 56, 64, 88, 96, 120, 128, 136, 192, 224, 8, 88, 96],
+    "tier_names": ["U1 Apollo", "U2 Space Shuttle", "U3 Cargo Transport", "U4 Starliner"]
+  },
+  "scoring": {
+    "rocket_module_or_fuel": 100,
+    "collectible_treasure": 250,
+    "meteor": 25,
+    "squidgy": 80,
+    "sphere": 40,
+    "jet_fighter": 55,
+    "ufo": 50,
+    "crossed_ship": 60,
+    "spacecraft": 25,
+    "frog": 50
+  },
+  "aliens": [
+    { "level": 1, "id": "meteor",       "name": "Meteor",       "type_code": 3,  "points": 25, "ai": "straight_diagonal_explode_on_platform", "sprite_addr": "0x7B69" },
+    { "level": 2, "id": "squidgy",      "name": "Squidgy",      "type_code": 17, "points": 80, "ai": "diagonal_bounce_platforms",             "sprite_addr": "0x7E66" },
+    { "level": 3, "id": "sphere",       "name": "Sphere",       "type_code": 6,  "points": 40, "ai": "horizontal_with_random_vertical_hops","sprite_addr": "0x7EC0" },
+    { "level": 4, "id": "jet_fighter",  "name": "Jet Fighter",  "type_code": 7,  "points": 55, "ai": "oscillate_then_dash_at_jetman_y",     "sprite_addr": "0x7EA0" },
+    { "level": 5, "id": "ufo",          "name": "UFO",          "type_code": 15, "points": 50, "ai": "accelerated_homing_chaser",           "sprite_addr": "0x7EAF" },
+    { "level": 6, "id": "crossed_ship", "name": "Crossed Ship", "type_code": 5,  "points": 60, "ai": "parabolic_arc_bounce",                "sprite_addr": "0x7EFE" },
+    { "level": 7, "id": "spacecraft",   "name": "Spacecraft",   "type_code": 3,  "points": 25, "ai": "straight_diagonal_explode_on_platform", "sprite_addr": "0x7F1D" },
+    { "level": 8, "id": "frog",         "name": "Frog",         "type_code": 15, "points": 50, "ai": "accelerated_homing_chaser",           "sprite_addr": "0x7F3A" }
+  ]
+}

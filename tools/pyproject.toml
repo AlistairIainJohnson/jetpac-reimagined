@@ -1,0 +1,12 @@
+[project]
+name = "jetpac-tools"
+version = "0.1.0"
+description = "Offline disassembly extraction, HD sprite generation, audio synthesis, and data validation tools for Jetpac Reimagined"
+requires-python = ">=3.13"
+dependencies = [
+    "jsonschema>=4.23.0",
+    "mido>=1.3.3",
+    "numpy>=2.2.0",
+    "pillow>=11.0.0",
+    "scipy>=1.15.0",
+]

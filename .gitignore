@@ -1,0 +1,24 @@
+# Reference repositories (cloned locally for disassembly extraction)
+reference/
+
+#inspiration
+docs/
+
+# Godot 4
+.godot/
+*.import.bak
+export_presets.cfg.bak
+
+# Verification & build artifacts
+_verify/
+build/
+dist/
+*.tmp
+
+# Python / uv
+tools/.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

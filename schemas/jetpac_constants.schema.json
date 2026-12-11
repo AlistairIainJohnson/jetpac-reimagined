@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jetpac Canonical Z80 Constants",
+  "type": "object",
+  "required": ["logical_screen", "timing", "jetman", "platforms", "laser", "rocket", "scoring", "aliens"],
+  "properties": {
+    "logical_screen": {
+      "type": "object",
+      "required": ["width", "height", "y_min", "y_max"],
+      "properties": {
+        "width": { "type": "integer", "const": 256 },
+        "height": { "type": "integer", "const": 192 },
+        "y_min": { "type": "integer", "minimum": 0 },
+        "y_max": { "type": "integer", "maximum": 192 }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "required": ["tick_hz", "begin_delay_1p", "begin_delay_2p"],
+      "properties": {
+        "tick_hz": { "type": "integer", "const": 50 },
+        "begin_delay_1p": { "type": "integer" },
+        "begin_delay_2p": { "type": "integer" }
+      }
+    },
+    "jetman": { "type": "object" },
+    "platforms": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "laser": { "type": "object" },
+    "rocket": { "type": "object" },
+    "scoring": { "type": "object" },
+    "aliens": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "Jetpac Reimagined",
+  "version": "1.0.0",
+  "description": "Record of original intellectual property, disassemblies, open-source tooling, audio, and art attributions. Personal non-commercial homage only.",
+  "attributions": [
+    {
+      "id": "jetpac_original_game",
+      "category": "Original Game Concept & Intellectual Property",
+      "name": "Jetpac (1983)",
+      "creators": [
+        "Tim Stamper",
+        "Chris Stamper"
+      ],
+      "original_publisher": "Ultimate Play the Game (Ashby Computers & Graphics Ltd)",
+      "platform": "Sinclair ZX Spectrum 16K",
+      "license": "Copyright © 1983 Ultimate Play the Game / Rights held by Microsoft (Rare Ltd). Used here strictly as a personal, non-commercial homage and technical reimagining.",
+      "usage_in_project": "Core arcade gameplay, 256x192 playfield layout, 50 Hz thrust physics, quad-laser phaser, U1-U4 rocket assembly & fueling cycle, 8 alien waves, and 1P/2P scoring rules.",
+      "source_or_url": "https://en.wikipedia.org/wiki/Jetpac"
+    },
+    {
+      "id": "mrcook_jetpac_disassembly",
+      "category": "Research & Disassembly",
+      "name": "JETPAC: Fully Annotated ZX Spectrum Disassembly (jetpac.skool)",
+      "creators": [
+        "Michael R. Cook"
+      ],
+      "license": "Open Source / Educational Reference",
+      "usage_in_project": "Canonical Z80 logic, memory structures ($5CF0-$5DF9), platform bounds ($6003), physics ($744C), laser ($6F70), alien AI, and $70C2 scoring sites.",
+      "source_or_url": "https://github.com/mrcook/jetpac-disassembly"
+    },
+    {
+      "id": "haroldo_ok_jetpac_sms",
+      "category": "Reference Reimplementation",
+      "name": "jetpac-sms (Sega Master System Port & Extraction Tools)",
+      "creators": [
+        "Haroldo O. Pinheiro (haroldo-ok)"
+      ],
+      "license": "Open Source",
+      "usage_in_project": "Cross-check for 50 Hz parity, 2P bonus-life quirk, alien AI C transcription, skool sprite extraction, and beeper frequency/duration tables (gen_sfx.py).",
+      "source_or_url": "https://github.com/haroldo-ok/jetpac-sms"
+    },
+    {
+      "id": "spec256_jetpac",
+      "category": "Art & Palette Reference",
+      "name": "Spec256-Games (Jetpac 256-Color Layer)",
+      "creators": [
+        "mvvproject / Spec256 Contributors"
+      ],
+      "license": "Open Source / Community Preservation",
+      "usage_in_project": "Multi-hue shading palette inspiration applied to modern HD 2D sprites.",
+      "source_or_url": "https://github.com/mvvproject/Spec256-Games"
+    },
+    {
+      "id": "godot_engine",
+      "category": "Game Engine",
+      "name": "Godot Engine (v4.7.2 Standard)",
+      "creators": [
+        "Juan Linietsky",
+        "Ariel Manzur",
+        "Godot Engine Contributors"
+      ],
+      "license": "MIT License",
+      "license_url": "https://godotengine.org/license",
+      "usage_in_project": "Core 2D runtime engine, GDScript 2.0, 50 Hz physics tick, shaders, particles, and WebGL2 export.",
+      "source_or_url": "https://godotengine.org/"
+    },
+    {
+      "id": "gut_testing_framework",
+      "category": "Testing Framework",
+      "name": "GUT (Godot Unit Test) v9.6.1",
+      "creators": [
+        "Tom 'Butch' Wesley"
+      ],
+      "license": "MIT License",
+      "usage_in_project": "Automated headless unit and 50 Hz simulation parity tests.",
+      "source_or_url": "https://github.com/bitwes/Gut"
+    },
+    {
+      "id": "anonymous_pro_font",
+      "category": "Typography & Font",
+      "name": "Anonymous Pro Bold",
+      "creators": [
+        "Mark Simonson"
+      ],
+      "license": "SIL Open Font License, Version 1.1 (OFL-1.1)",
+      "license_url": "http://scripts.sil.org/OFL",
+      "usage_in_project": "Primary UI and arcade HUD monospace typeface (res://assets/fonts/AnonymousPro-Bold.ttf).",
+      "source_or_url": "https://www.marksimonson.com/fonts/view/anonymous-pro"
+    }
+  ]
+}

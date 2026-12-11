@@ -1,0 +1,12 @@
+{
+  "waves": [
+    { "level": 1, "id": "meteor",       "name": "Meteor",       "points": 25, "ai": "straight_diagonal_explode_on_platform" },
+    { "level": 2, "id": "squidgy",      "name": "Squidgy",      "points": 80, "ai": "diagonal_bounce_platforms" },
+    { "level": 3, "id": "sphere",       "name": "Sphere",       "points": 40, "ai": "horizontal_with_random_vertical_hops" },
+    { "level": 4, "id": "jet_fighter",  "name": "Jet Fighter",  "points": 55, "ai": "oscillate_then_dash_at_jetman_y" },
+    { "level": 5, "id": "ufo",          "name": "UFO",          "points": 50, "ai": "accelerated_homing_chaser" },
+    { "level": 6, "id": "crossed_ship", "name": "Crossed Ship", "points": 60, "ai": "parabolic_arc_bounce" },
+    { "level": 7, "id": "spacecraft",   "name": "Spacecraft",   "points": 25, "ai": "straight_diagonal_explode_on_platform" },
+    { "level": 8, "id": "frog",         "name": "Frog",         "points": 50, "ai": "accelerated_homing_chaser" }
+  ]
+}

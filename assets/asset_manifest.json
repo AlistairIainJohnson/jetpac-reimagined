@@ -1,0 +1,175 @@
+{
+  "scale": 12,
+  "sprites": {
+    "jetman_walk_r1": {
+      "path": "res://assets/sprites/jetman_walk_r1.png",
+      "width": 192,
+      "height": 288
+    },
+    "jetman_walk_r2": {
+      "path": "res://assets/sprites/jetman_walk_r2.png",
+      "width": 192,
+      "height": 288
+    },
+    "jetman_fly_r1": {
+      "path": "res://assets/sprites/jetman_fly_r1.png",
+      "width": 192,
+      "height": 288
+    },
+    "jetman_fly_r2": {
+      "path": "res://assets/sprites/jetman_fly_r2.png",
+      "width": 192,
+      "height": 288
+    },
+    "rocket_u1_bottom": {
+      "path": "res://assets/sprites/rocket_u1_bottom.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u1_middle": {
+      "path": "res://assets/sprites/rocket_u1_middle.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u1_top": {
+      "path": "res://assets/sprites/rocket_u1_top.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u2_bottom": {
+      "path": "res://assets/sprites/rocket_u2_bottom.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u2_middle": {
+      "path": "res://assets/sprites/rocket_u2_middle.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u2_top": {
+      "path": "res://assets/sprites/rocket_u2_top.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u3_bottom": {
+      "path": "res://assets/sprites/rocket_u3_bottom.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u3_middle": {
+      "path": "res://assets/sprites/rocket_u3_middle.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u3_top": {
+      "path": "res://assets/sprites/rocket_u3_top.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u4_bottom": {
+      "path": "res://assets/sprites/rocket_u4_bottom.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u4_middle": {
+      "path": "res://assets/sprites/rocket_u4_middle.png",
+      "width": 192,
+      "height": 192
+    },
+    "rocket_u4_top": {
+      "path": "res://assets/sprites/rocket_u4_top.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_meteor": {
+      "path": "res://assets/sprites/alien_meteor.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_squidgy": {
+      "path": "res://assets/sprites/alien_squidgy.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_sphere": {
+      "path": "res://assets/sprites/alien_sphere.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_jet_fighter": {
+      "path": "res://assets/sprites/alien_jet_fighter.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_ufo": {
+      "path": "res://assets/sprites/alien_ufo.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_crossed_ship": {
+      "path": "res://assets/sprites/alien_crossed_ship.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_spacecraft": {
+      "path": "res://assets/sprites/alien_spacecraft.png",
+      "width": 192,
+      "height": 192
+    },
+    "alien_frog": {
+      "path": "res://assets/sprites/alien_frog.png",
+      "width": 192,
+      "height": 192
+    },
+    "fuel_pod": {
+      "path": "res://assets/sprites/fuel_pod.png",
+      "width": 192,
+      "height": 192
+    },
+    "powerup_overcharge": {
+      "path": "res://assets/sprites/powerup_overcharge.png",
+      "width": 192,
+      "height": 192
+    },
+    "powerup_emp": {
+      "path": "res://assets/sprites/powerup_emp.png",
+      "width": 192,
+      "height": 192
+    },
+    "treasure_0": {
+      "path": "res://assets/sprites/treasure_0.png",
+      "width": 192,
+      "height": 192
+    },
+    "treasure_1": {
+      "path": "res://assets/sprites/treasure_1.png",
+      "width": 192,
+      "height": 192
+    },
+    "treasure_2": {
+      "path": "res://assets/sprites/treasure_2.png",
+      "width": 192,
+      "height": 192
+    },
+    "treasure_3": {
+      "path": "res://assets/sprites/treasure_3.png",
+      "width": 192,
+      "height": 192
+    },
+    "treasure_4": {
+      "path": "res://assets/sprites/treasure_4.png",
+      "width": 192,
+      "height": 192
+    },
+    "platform_ledge": {
+      "path": "res://assets/sprites/platform_ledge.png",
+      "width": 840,
+      "height": 96
+    },
+    "platform_ground": {
+      "path": "res://assets/sprites/platform_ground.png",
+      "width": 3264,
+      "height": 96
+    }
+  }
+}
